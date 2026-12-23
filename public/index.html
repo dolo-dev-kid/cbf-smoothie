@@ -7,7 +7,14 @@
 <meta name="description" content="CBF Smoovy — music, booking, live shows. Legendary Legacy.">
 <meta property="og:title" content="CBF Smoovy — Legendary Legacy">
 <meta property="og:description" content="Stream the catalog. Book the show.">
-<meta property="og:image" content="/images/cbf-hero.webp">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://cbf-smoothie.onrender.com/">
+<meta property="og:image" content="https://cbf-smoothie.onrender.com/images/cbf-smoovy-throne.jpg?v=1">
+<meta property="og:image:alt" content="CBF Smoovy on the red throne — Legendary Legacy">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="CBF Smoovy — Legendary Legacy">
+<meta name="twitter:description" content="Stream the catalog. Book the show.">
+<meta name="twitter:image" content="https://cbf-smoothie.onrender.com/images/cbf-smoovy-throne.jpg?v=1">
 <style>
   :root{--gold:#d4af37;--gold2:#f5d76e;--bg:#0a0a0a;--card:#141414;--line:#2a2a2a;--text:#f2ead8;--muted:#b8ab8a}
   *{box-sizing:border-box;margin:0;padding:0}
@@ -17,7 +24,11 @@
     background:linear-gradient(180deg,rgba(10,10,10,.15),rgba(10,10,10,.92) 78%),
       radial-gradient(ellipse at 50% 30%,#3a2f10 0%,#141414 55%,#0a0a0a 100%);
     background-size:cover;background-position:center top}
-  .hero.has-img{background-image:linear-gradient(180deg,rgba(10,10,10,.15),rgba(10,10,10,.92) 78%),url('/images/cbf-hero.webp')}
+  .hero.has-img{background-image:linear-gradient(180deg,rgba(10,10,10,.15),rgba(10,10,10,.92) 78%),url('/images/cbf-smoovy-throne.jpg')}
+  .gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem}
+  .gallery figure{background:var(--card);border:1px solid var(--line);overflow:hidden}
+  .gallery img{width:100%;height:100%;min-height:340px;object-fit:cover;object-position:center top;display:block}
+  .gallery figcaption{padding:.8rem 1rem;color:var(--gold2);letter-spacing:.08em;text-transform:uppercase;font-size:.8rem}
   .kicker{letter-spacing:.35em;text-transform:uppercase;color:var(--gold);font-size:.8rem}
   h1{font-size:clamp(2.6rem,9vw,5.5rem);line-height:1;text-transform:uppercase;
     background:linear-gradient(180deg,var(--gold2),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -68,6 +79,15 @@
     <a class="btn ghost" href="#booking">Book CBF Smoovy</a>
   </div>
 </header>
+
+<section id="gallery">
+  <h2>Gallery</h2>
+  <div class="gallery">
+    <figure><img src="/images/cbf-smoovy-throne.jpg" alt="CBF Smoovy on the throne in RNO varsity jacket"><figcaption>CBF Smoovy — Throne</figcaption></figure>
+    <figure><img src="/images/cbf-smoovy-interview.jpg" alt="CBF Smoovy Legendary Legacy interview"><figcaption>Legendary Legacy Interview</figcaption></figure>
+    <figure><img src="/images/cbf-smoovy-studio.jpg" alt="CBF Smoovy in the Legendary Legacy Records studio"><figcaption>In The Studio</figcaption></figure>
+  </div>
+</section>
 
 <section id="music">
   <h2>The Music</h2>
@@ -130,7 +150,7 @@
 // hero image: use doctored pic when present, gradient fallback otherwise
 const probe = new Image();
 probe.onload = () => document.getElementById('hero').classList.add('has-img');
-probe.src = '/images/cbf-hero.webp';
+probe.src = '/images/cbf-smoovy-throne.jpg';
 
 Promise.all([
   fetch('/api/artist').then(r => r.json()),
