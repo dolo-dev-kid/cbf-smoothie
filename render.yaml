@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: cbf-smoothie
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: MONGODB_URI
+        sync: false
+      - key: ADMIN_PIN
+        sync: false
+      - key: AGENT_SYNC_URL
+        sync: false
+      - key: AGENT_SYNC_TOKEN
+        sync: false

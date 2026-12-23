@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CBF Smoovy — Legendary Legacy</title>
+<meta name="description" content="CBF Smoovy — music, booking, live shows. Legendary Legacy.">
+<meta property="og:title" content="CBF Smoovy — Legendary Legacy">
+<meta property="og:description" content="Stream the catalog. Book the show.">
+<meta property="og:image" content="/images/cbf-hero.webp">
+<style>
+  :root{--gold:#d4af37;--gold2:#f5d76e;--bg:#0a0a0a;--card:#141414;--line:#2a2a2a;--text:#f2ead8;--muted:#b8ab8a}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:Georgia,'Times New Roman',serif}
+  a{color:var(--gold2)}
+  .hero{min-height:92vh;display:flex;flex-direction:column;justify-content:flex-end;padding:2rem;
+    background:linear-gradient(180deg,rgba(10,10,10,.15),rgba(10,10,10,.92) 78%),
+      radial-gradient(ellipse at 50% 30%,#3a2f10 0%,#141414 55%,#0a0a0a 100%);
+    background-size:cover;background-position:center top}
+  .hero.has-img{background-image:linear-gradient(180deg,rgba(10,10,10,.15),rgba(10,10,10,.92) 78%),url('/images/cbf-hero.webp')}
+  .kicker{letter-spacing:.35em;text-transform:uppercase;color:var(--gold);font-size:.8rem}
+  h1{font-size:clamp(2.6rem,9vw,5.5rem);line-height:1;text-transform:uppercase;
+    background:linear-gradient(180deg,var(--gold2),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .tagline{color:var(--muted);margin:.6rem 0 1.2rem;font-style:italic}
+  .btn{display:inline-block;padding:.8rem 1.6rem;border:1px solid var(--gold);color:#0a0a0a;background:linear-gradient(180deg,var(--gold2),var(--gold));
+    text-decoration:none;font-weight:bold;letter-spacing:.08em;text-transform:uppercase;font-size:.85rem;margin-right:.6rem}
+  .btn.ghost{background:transparent;color:var(--gold2)}
+  section{max-width:1000px;margin:0 auto;padding:3rem 1.2rem}
+  h2{color:var(--gold);letter-spacing:.25em;text-transform:uppercase;font-size:1.1rem;margin-bottom:1.2rem;border-bottom:1px solid var(--line);padding-bottom:.6rem}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:1rem}
+  .card{background:var(--card);border:1px solid var(--line);padding:1.2rem;text-decoration:none;color:var(--text);display:block}
+  .card:hover{border-color:var(--gold)}
+  .card .t{font-size:1.15rem;color:var(--gold2)}
+  .card .s{color:var(--muted);font-size:.85rem;margin-top:.4rem}
+  .price{font-size:1.8rem;color:var(--gold2)}
+  form{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+  form .full{grid-column:1/-1}
+  label{font-size:.8rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:.35rem}
+  input,select,textarea{width:100%;padding:.75rem;background:#0f0f0f;border:1px solid var(--line);color:var(--text);font-family:inherit}
+  button{cursor:pointer}
+  #bookMsg{margin-top:1rem;color:var(--gold2)}
+  footer{text-align:center;color:var(--muted);padding:2rem;font-size:.85rem;border-top:1px solid var(--line)}
+  /* agent chat */
+  #chatBtn{position:fixed;right:1rem;bottom:1rem;z-index:50;border-radius:999px;padding:.85rem 1.3rem;
+    background:linear-gradient(180deg,var(--gold2),var(--gold));color:#0a0a0a;border:none;font-weight:bold;letter-spacing:.05em}
+  #chat{position:fixed;right:1rem;bottom:4.6rem;z-index:50;width:min(360px,92vw);height:480px;display:none;flex-direction:column;
+    background:#111;border:1px solid var(--gold)}
+  #chat.open{display:flex}
+  #chatHead{padding:.8rem 1rem;border-bottom:1px solid var(--line);color:var(--gold2);letter-spacing:.1em;text-transform:uppercase;font-size:.8rem}
+  #chatLog{flex:1;overflow-y:auto;padding:1rem;display:flex;flex-direction:column;gap:.6rem}
+  .msg{max-width:85%;padding:.6rem .8rem;font-size:.92rem;line-height:1.4}
+  .msg.me{align-self:flex-end;background:#2a220e;border:1px solid var(--line)}
+  .msg.agent{align-self:flex-start;background:#181818;border:1px solid var(--line)}
+  #chatForm{display:flex;border-top:1px solid var(--line)}
+  #chatInput{flex:1;border:none}
+  #chatSend{border:none;background:var(--gold);color:#0a0a0a;font-weight:bold;padding:0 1.1rem}
+  @media(max-width:640px){form{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="hero" id="hero">
+  <div class="kicker">Legendary Legacy Presents</div>
+  <h1>CBF<br>Smoovy</h1>
+  <p class="tagline" id="tagline">A-List Local • Pittsburgh Hip Hop • Legendary Legacy</p>
+  <p class="tagline" id="bio" style="max-width:640px"></p>
+  <div>
+    <a class="btn" href="#music">Listen — 10 Songs Free</a>
+    <a class="btn ghost" href="#booking">Book CBF Smoovy</a>
+  </div>
+</header>
+
+<section id="music">
+  <h2>The Music</h2>
+  <div class="grid" id="tracks"></div>
+  <p style="margin-top:1rem;color:var(--muted)">10 songs free to play + free download. Subscribe $2.99/month for all new music — downloads 99¢, subscribers only.</p>
+</section>
+
+<section id="booking">
+  <h2>Booking — Christy</h2><p style="color:var(--muted);margin-bottom:1rem">Live shows, live events &amp; features. Christy handles booking and confirms every price.</p>
+  <div class="grid" id="prices" style="margin-bottom:2rem"></div>
+  <form id="bookForm">
+    <div><label>Your name *</label><input name="name" required></div>
+    <div><label>Email or phone *</label><input name="contact" required></div>
+    <div><label>Event type *</label>
+      <select name="eventType" required>
+        <option value="">Pick one</option>
+        <option>Live Show</option><option>Feature Verse</option>
+        <option>Hosting / Appearance</option><option>Private Event</option><option>Other</option>
+      </select></div>
+    <div><label>Date</label><input name="date" type="date"></div>
+    <div><label>City</label><input name="city"></div>
+    <div><label>Budget</label><input name="budget" placeholder="$"></div>
+    <div class="full"><label>Message</label><textarea name="message" rows="4" placeholder="Venue, crowd size, set length, anything we should know"></textarea></div>
+    <div class="full"><button class="btn" type="submit">Send Booking Request</button>
+    <span style="color:var(--muted);font-size:.85rem">No payment here — we confirm availability and price first.</span></div>
+  </form>
+  <p id="bookMsg"></p>
+</section>
+
+<section id="pay">
+  <h2>Pay &amp; Subscribe</h2>
+  <div class="grid">
+    <div class="card">
+      <div class="t">Book &amp; Pay CBF Smoovy</div>
+      <div class="s">Send booking deposits and payments direct. Put your name + event date in the note.</div>
+      <div class="s" id="payTags" style="margin-top:.6rem">Payment link coming soon — Christy confirms payment details with your booking.</div>
+    </div>
+    <div class="card">
+      <div class="t">Subscribe — $2.99/month</div>
+      <div class="s">All the new music first, members-only drops, 99¢ downloads (subscribers only), show alerts.</div>
+      <form id="subForm" style="margin-top:.8rem">
+        <input name="contact" required placeholder="Email or phone" style="width:100%;margin-bottom:.6rem">
+        <button class="btn" type="submit">Subscribe $2.99/mo</button>
+      </form>
+      <p id="subMsg" style="color:var(--muted);font-size:.85rem"></p>
+    </div>
+  </div>
+</section>
+
+<footer>Legendary Legacy • RNO • FSO<br>CBF Smoovy • Pittsburgh</footer>
+
+<button id="chatBtn">Ask Christy — Booking</button>
+<div id="chat">
+  <div id="chatHead">CBF Smoovy — Agent</div>
+  <div id="chatLog"></div>
+  <form id="chatForm"><input id="chatInput" placeholder="Ask about music or booking…" autocomplete="off"><button id="chatSend">Send</button></form>
+</div>
+
+<script>
+// hero image: use doctored pic when present, gradient fallback otherwise
+const probe = new Image();
+probe.onload = () => document.getElementById('hero').classList.add('has-img');
+probe.src = '/images/cbf-hero.webp';
+
+Promise.all([
+  fetch('/api/artist').then(r => r.json()),
+  fetch('/api/settings').then(r => r.json()).catch(() => null)
+]).then(([{artist, tracks, bookingPrices}, s]) => {
+  const settings = (s && s.settings) || {};
+  const access = settings.trackAccess || {};
+  const pageTracks = (s && Array.isArray(s.tracks) && s.tracks.length) ? s.tracks
+    : tracks.map(t => ({ ...t, access: access[t.title] }));
+  document.getElementById('tagline').textContent = settings.headline || artist.tagline;
+  document.getElementById('bio').textContent = settings.bio || artist.bio || '';
+  document.getElementById('tracks').innerHTML = pageTracks.length ? pageTracks.map(t => {
+    const locked = t.access === 'locked' || t.free === false;
+    if (locked) return `<a class="card" href="#pay">
+       <div class="t">🔒 ${t.title}</div><div class="s">Subscribers only — $2.99/mo unlocks it, 99¢ download</div></a>`;
+    return `<div class="card"><a href="${t.url || '#'}" target="_blank" rel="noopener" style="text-decoration:none">
+       <div class="t">▶ ${t.title}</div><div class="s">FREE • CBF Smoovy</div></a>
+       ${t.downloadUrl ? `<div class="s"><a href="${t.downloadUrl}" download>⬇ Free download</a></div>` : ''}</div>`;
+  }).join('') : '<div class="card"><div class="t">Music loading in</div><div class="s">CBF Smoovy\'s 10 free songs land here first — subscribe to get notified.</div></div>';
+  const prices = settings.bookingPrices || bookingPrices;
+  document.getElementById('prices').innerHTML = prices.map(p =>
+    `<div class="card"><div class="t">${p.label}</div>
+       <div class="price">$${Number(p.price).toLocaleString()}</div><div class="s">${p.note}</div></div>`).join('');
+}).catch(() => {});
+
+document.getElementById('bookForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const data = Object.fromEntries(new FormData(e.target).entries());
+  const msg = document.getElementById('bookMsg');
+  msg.textContent = 'Sending…';
+  try {
+    const r = await fetch('/api/booking', {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify(data)});
+    const j = await r.json();
+    msg.textContent = j.ok ? 'Request in. We will confirm availability and price before anything is final.' : (j.error || 'Something went wrong.');
+    if (j.ok) e.target.reset();
+  } catch { msg.textContent = 'Could not send — try again.'; }
+});
+
+document.getElementById('subForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const data = Object.fromEntries(new FormData(e.target).entries());
+  const msg = document.getElementById('subMsg');
+  msg.textContent = 'Sending…';
+  try {
+    const r = await fetch('/api/subscribe', {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify(data)});
+    const j = await r.json();
+    msg.textContent = j.ok ? j.message : (j.error || 'Something went wrong.');
+    if (j.ok) e.target.reset();
+  } catch { msg.textContent = 'Could not send — try again.'; }
+});
+
+const chat = document.getElementById('chat'), log = document.getElementById('chatLog');
+document.getElementById('chatBtn').onclick = () => {
+  chat.classList.toggle('open');
+  if (chat.classList.contains('open') && !log.children.length) addMsg('agent', "Peace — I'm Christy, CBF Smoovy's booking agent. Ask me about his music or booking him.");
+};
+function addMsg(who, text){ const d=document.createElement('div'); d.className='msg '+who; d.textContent=text; log.appendChild(d); log.scrollTop=log.scrollHeight; }
+document.getElementById('chatForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const input = document.getElementById('chatInput'), text = input.value.trim();
+  if (!text) return;
+  addMsg('me', text); input.value = '';
+  try {
+    const r = await fetch('/api/agent/chat', {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify({message:text})});
+    const j = await r.json();
+    addMsg('agent', j.reply || 'Try that again.');
+  } catch { addMsg('agent', 'Connection hiccup — try again.'); }
+});
+</script>
+</body>
+</html>
