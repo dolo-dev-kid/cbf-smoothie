@@ -33,7 +33,23 @@ const memBookings = [];
 // Track list is admin-editable: add / delete / substitute tracks.
 const MAX_TRACKS = 50;
 function defaultTracks() {
-  return TRACKS.map((t, i) => ({ title: t.title, url: t.url, downloadUrl: t.downloadUrl || '', duration: t.duration || '', plays: t.plays || 0, free: i < MUSIC_MODEL.freeSongLimit }));
+  return TRACKS.map((t, i) => ({ title: t.title, url: t.url, previewUrl: t.previewUrl || '', downloadUrl: t.downloadUrl || '', duration: t.duration || '', plays: t.plays || 0, free: i < MUSIC_MODEL.freeSongLimit }));
+}
+// In-app playback: a track plays in the app player when its url is a direct
+// audio file (incl. admin MP3 uploads under /uploads/) or it has a previewUrl.
+function isAudioUrl(url) {
+  const u = String(url || '');
+  return u.startsWith('/uploads/') || /\.(mp3|m4a|wav|ogg|aac)(\?|#|$)/i.test(u);
+}
+function seedPreviewUrl(title) {
+  const seed = TRACKS.find((t) => t.title === title);
+  return (seed && seed.previewUrl) || '';
+}
+function trackAudio(t) {
+  if (isAudioUrl(t.url)) return { audioUrl: t.url, audioKind: 'full' };
+  const preview = t.previewUrl || seedPreviewUrl(t.title);
+  if (preview) return { audioUrl: preview, audioKind: 'preview' };
+  return { audioUrl: null, audioKind: null };
 }
 function defaultSettings() {
   const tracks = defaultTracks();
@@ -77,6 +93,7 @@ function sanitizeTracks(tracks) {
     .map((t) => ({
       title: String(t.title).trim().slice(0, 200),
       url: String(t.url).trim().slice(0, 1000),
+      previewUrl: validTrackUrl(t.previewUrl) ? String(t.previewUrl).trim().slice(0, 1000) : '',
       duration: String(t.duration || '').trim().slice(0, 20),
       plays: Number.isFinite(Number(t.plays)) && Number(t.plays) >= 0 ? Number(t.plays) : 0,
       downloadUrl: validTrackUrl(t.downloadUrl) || String(t.downloadUrl||'').startsWith('/uploads/') ? String(t.downloadUrl).slice(0,1000) : '',
@@ -199,6 +216,7 @@ app.get('/api/settings', async (req, res) => {
     title: t.title, duration: t.duration, plays: t.plays, free: t.free,
     access: t.free ? 'free' : 'locked',
     url: t.free ? t.url : null,
+    ...(t.free ? trackAudio(t) : { audioUrl: null, audioKind: null }),
     downloadUrl: t.free ? (t.downloadUrl || null) : null,
     downloadPrice: t.free ? 0 : MUSIC_MODEL.downloadPrice,
     downloadNote: t.free ? 'Free download' : 'Subscribers only — 99c download after subscribing'
@@ -249,7 +267,7 @@ function cannedReply(message) {
     return `CBF Smoovy booking — A-list local Pittsburgh, handled by Christy: ${prices}. Drop your date, city, and event type in the booking form and Christy confirms availability — nothing final until confirmed, no payment taken on the site.`;
   }
   if (/music|song|track|listen|download|subscribe/.test(m)) {
-    return `CBF Smoovy: 10 songs free on this page with free downloads. Subscribe $2.99/month for all the new music — downloads are 99 cents each and only for subscribers.`;
+    return `CBF Smoovy: his songs play right on this page — tap Play on a track to hear it in the app player (free previews, full tracks where posted). Subscribe $2.99/month for all the new music — downloads are 99 cents each and only for subscribers.`;
   }
   return `Peace — I'm Christy, CBF Smoovy's booking agent. Ask me about his music or booking him: ${prices}. Use the booking form to lock a date.`;
 }
