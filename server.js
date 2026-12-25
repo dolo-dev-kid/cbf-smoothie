@@ -146,6 +146,30 @@ function requireAdmin(req, res) {
   return true;
 }
 
+/* ---- proprietary analytics (Legendary Legacy pattern, 25 Dec 2026) ----
+   POST /api/track {type, ref, item, visitor} — types include 'play'
+   (item = track title, fired by the in-app player). Ref sanitize
+   uppercase [A-Z0-9_-] max 24, default DOLO45. Mongo 'trackEvents'
+   with in-memory fallback. Bookings/subscribes are ref-stamped and
+   counted from the booking docs themselves. */
+const crypto = require('crypto');
+const DEFAULT_REF = 'DOLO45';
+const TRACK_TYPES = ['visit', 'click', 'signup', 'booking', 'order', 'play'];
+function cleanTrackRef(v) { const r = String(v || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 24); return r || DEFAULT_REF; }
+const memTrack = [];
+async function recordTrack(type, ref, item, visitor) {
+  const e = { type: TRACK_TYPES.includes(type) ? type : 'visit', ref: cleanTrackRef(ref), item: String(item || '').slice(0, 120), visitorId: visitor ? crypto.createHash('sha256').update(String(visitor)).digest('hex').slice(0, 24) : '', ts: new Date().toISOString() };
+  const db = await getDb().catch(() => null);
+  if (db) { try { await db.collection('trackEvents').insertOne({ ...e }); return e; } catch (err) {} }
+  memTrack.push(e); if (memTrack.length > 20000) memTrack.splice(0, memTrack.length - 20000);
+  return e;
+}
+async function listTrack() {
+  const db = await getDb().catch(() => null);
+  if (db) { try { return await db.collection('trackEvents').find({}).sort({ ts: -1 }).limit(5000).toArray(); } catch (e) {} }
+  return [...memTrack].reverse();
+}
+
 async function saveBooking(booking) {
   const db = await getDb().catch(() => null);
   if (db) {
@@ -164,6 +188,35 @@ async function listBookings() {
 }
 
 // ---------- routes ----------
+app.post('/api/track', async (req, res) => {
+  const b = req.body || {};
+  const e = await recordTrack(b.type, b.ref, b.item, b.visitor);
+  res.json({ ok: true, ref: e.ref, type: e.type });
+});
+
+app.get('/api/admin/analytics', async (req, res) => {
+  if (!requireAdmin(req, res)) return;
+  const [ev, bookings] = await Promise.all([listTrack(), listBookings()]);
+  const rows = {};
+  const row = (r) => rows[r] || (rows[r] = { ref: r, visits: 0, visitors: new Set(), clicks: 0, plays: 0, bookings: 0 });
+  let visits = 0, clicks = 0, plays = 0; const visitors = new Set(); const playItems = {};
+  for (const e of ev) {
+    const r = row(cleanTrackRef(e.ref));
+    if (e.type === 'visit') { visits++; r.visits++; if (e.visitorId) { visitors.add(e.ref + ':' + e.visitorId); r.visitors.add(e.visitorId); } }
+    else if (e.type === 'click') { clicks++; r.clicks++; }
+    else if (e.type === 'play') { plays++; r.plays++; if (e.item) playItems[e.item] = (playItems[e.item] || 0) + 1; }
+  }
+  for (const b of bookings) row(cleanTrackRef(b.ref)).bookings++;
+  const db = await getDb().catch(() => null);
+  res.json({
+    ok: true, app: 'cbf-smoovy', storage: db ? 'mongo' : 'memory',
+    trackedLink: req.protocol + '://' + req.get('host') + '/?ref=' + DEFAULT_REF,
+    totals: { visits, uniqueVisitors: visitors.size, clicks, plays, bookings: bookings.length },
+    byRef: Object.values(rows).map((r) => ({ ref: r.ref, visits: r.visits, visitors: r.visitors.size, clicks: r.clicks, plays: r.plays, bookings: r.bookings })).sort((a, z) => z.bookings - a.bookings || z.plays - a.plays || z.visits - a.visits),
+    byItem: Object.entries(playItems).map(([item, count]) => ({ item, count })).sort((a, z) => z.count - a.count),
+    generatedAt: new Date().toISOString(),
+  });
+});
 app.get('/health', (req, res) => res.json({ ok: true, artist: ARTIST.name, ts: new Date().toISOString() }));
 
 app.get('/api/artist', (req, res) => res.json({ artist: ARTIST, tracks: TRACKS, bookingPrices: BOOKING_PRICES, musicModel: MUSIC_MODEL, paymentConfigured: Boolean(process.env.PAYMENT_LINK) }));
@@ -178,6 +231,7 @@ app.post('/api/booking', async (req, res) => {
     city: String(b.city || '').trim(),
     budget: String(b.budget || '').trim(),
     message: String(b.message || '').trim(),
+    ref: cleanTrackRef(b.ref),
     status: 'new',
     createdAt: new Date()
   };
@@ -197,7 +251,7 @@ app.post('/api/subscribe', async (req, res) => {
   const contact = String((req.body || {}).contact || '').trim();
   if (!contact) return res.status(400).json({ ok: false, error: 'Email or phone required.' });
   try {
-    const id = await saveBooking({ name: 'Subscriber', contact, eventType: 'Subscription $2.99/mo', status: 'subscriber', createdAt: new Date() });
+    const id = await saveBooking({ name: 'Subscriber', contact, eventType: 'Subscription $2.99/mo', ref: cleanTrackRef((req.body || {}).ref), status: 'subscriber', createdAt: new Date() });
     res.json({ ok: true, id, message: 'You are in. $2.99/month — all the new music first, 99c downloads for subscribers. Payment link sent to your contact once configured.' });
   } catch (e) {
     res.status(500).json({ ok: false, error: 'Could not save subscription. Try again.' });

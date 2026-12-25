@@ -253,6 +253,7 @@ Promise.all([
     if (i === cur) { audio.paused ? audio.play().catch(() => {}) : audio.pause(); return; }
     cur = i;
     audio.src = t.audioUrl;
+    try { fetch('/api/track', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ type: 'play', ref: window.__llRef || 'DOLO45', item: t.title, visitor: localStorage.getItem('ll_vid') || '' }), keepalive: true }).catch(() => {}); } catch (e) {}
     bar.classList.add('open');
     document.body.classList.add('has-player');
     titleEl.textContent = t.title;
@@ -285,7 +286,7 @@ document.getElementById('bookForm').addEventListener('submit', async (e) => {
   const msg = document.getElementById('bookMsg');
   msg.textContent = 'Sending…';
   try {
-    const r = await fetch('/api/booking', {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify(data)});
+    const r = await fetch('/api/booking', {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify({ ...data, ref: window.__llRef || 'DOLO45' })});
     const j = await r.json();
     msg.textContent = j.ok ? 'Request in. We will confirm availability and price before anything is final.' : (j.error || 'Something went wrong.');
     if (j.ok) e.target.reset();
@@ -298,7 +299,7 @@ document.getElementById('subForm').addEventListener('submit', async (e) => {
   const msg = document.getElementById('subMsg');
   msg.textContent = 'Sending…';
   try {
-    const r = await fetch('/api/subscribe', {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify(data)});
+    const r = await fetch('/api/subscribe', {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify({ ...data, ref: window.__llRef || 'DOLO45' })});
     const j = await r.json();
     msg.textContent = j.ok ? j.message : (j.error || 'Something went wrong.');
     if (j.ok) e.target.reset();
@@ -322,6 +323,9 @@ document.getElementById('chatForm').addEventListener('submit', async (e) => {
     addMsg('agent', j.reply || 'Try that again.');
   } catch { addMsg('agent', 'Connection hiccup — try again.'); }
 });
+</script>
+<script>
+(function(){try{var q=new URLSearchParams(location.search);var ref=(q.get('ref')||'').toUpperCase().replace(/[^A-Z0-9_-]/g,'').slice(0,24);if(ref)localStorage.setItem('ll_ref',ref);ref=localStorage.getItem('ll_ref')||'DOLO45';window.__llRef=ref;var v=localStorage.getItem('ll_vid');if(!v){v=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('ll_vid',v)}fetch('/api/track',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'visit',ref:ref,item:location.pathname,visitor:v}),keepalive:true}).catch(function(){});}catch(e){}})();
 </script>
 </body>
 </html>

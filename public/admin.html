@@ -72,6 +72,9 @@
 
     <h2>Bookings &amp; Subscribers</h2>
     <div id="bookings"><p class="sub">Loading…</p></div>
+    <h2>Referral Analytics — who's bringing what</h2>
+    <p class="sub" id="trackedLink"></p>
+    <div id="analytics"><p class="sub">Loading…</p></div>
   </div>
 </main>
 <script>
@@ -88,6 +91,7 @@ async function unlock() {
   document.getElementById('login').classList.add('hidden');
   document.getElementById('panel').classList.remove('hidden');
   renderBookings(bookings);
+  loadAnalytics();
   const s = await (await fetch('/api/admin/settings', { headers: { 'x-admin-pin': entered } })).json();
   settings = s.settings; trackList = settings.tracks || [];
   document.getElementById('headline').value = settings.headline || '';
@@ -166,6 +170,19 @@ function renderPrices() {
     `<div><label>${p.label}</label><input type="number" min="0" step="1" data-key="${p.key}" value="${p.price}"></div>`).join('');
 }
 
+async function loadAnalytics() {
+  try {
+    const d = await (await fetch('/api/admin/analytics', { headers: { 'x-admin-pin': pin() } })).json();
+    if (!d.ok) return;
+    document.getElementById('trackedLink').textContent = 'Tracked link: ' + d.trackedLink + ' · Storage: ' + d.storage;
+    const rows = d.byRef.map(x => '<tr><td>' + x.ref + '</td><td>' + x.visits + '</td><td>' + x.visitors + '</td><td>' + x.plays + '</td><td>' + x.bookings + '</td></tr>').join('');
+    const items = d.byItem.map(x => '<tr><td>' + x.item + '</td><td>' + x.count + '</td></tr>').join('');
+    document.getElementById('analytics').innerHTML =
+      '<p>Visits: <b>' + d.totals.visits + '</b> · Unique visitors: <b>' + d.totals.uniqueVisitors + '</b> · Plays: <b>' + d.totals.plays + '</b> · Bookings: <b>' + d.totals.bookings + '</b></p>' +
+      '<table><tr><th>Code</th><th>Visits</th><th>Visitors</th><th>Plays</th><th>Bookings</th></tr>' + rows + '</table>' +
+      (items ? '<h3>Most played tracks</h3><table><tr><th>Track</th><th>Plays</th></tr>' + items + '</table>' : '');
+  } catch (e) {}
+}
 function renderBookings(bookings) {
   const el = document.getElementById('bookings');
   if (!bookings.length) { el.innerHTML = '<p class="sub">No bookings or subscribers yet.</p>'; return; }
